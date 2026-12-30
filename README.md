@@ -1,8 +1,11 @@
-# niri-seat2
+# seat2
 
 **Two players, one Linux PC, two separate desktops.** You keep your niri, KDE Plasma or
 Hyprland session on the main monitor. The second player gets a full KDE Plasma desktop on the second monitor, with their own
 keyboard, mouse, sound, Linux user and Steam account. No second GPU, virtual machine or reboot.
+
+> **This project is vibe-coded.** Claude (AI) wrote the code; a human came up with the idea and tested
+> it on one PC. It uses sudo to switch to the second user, so read the scripts before running them.
 
 [Русская версия](README.ru.md)
 
@@ -64,8 +67,8 @@ sudo pacman -S --needed plasma-desktop kwin xorg-xwayland kitty gcc wayland libe
 
 2. **Install.** The launcher entries point to this folder, so do not move it afterwards.
    ```sh
-   git clone https://github.com/hhhsudo/niri-seat2 ~/niri-seat2
-   cd ~/niri-seat2
+   git clone https://github.com/hhhsudo/seat2 ~/seat2
+   cd ~/seat2
    ./install.sh
    ```
 

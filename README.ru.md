@@ -1,9 +1,12 @@
-# niri-seat2
+# seat2
 
 **Два игрока, один компьютер с Linux, два отдельных рабочих стола.** Вы остаётесь в своей сессии
 niri, KDE Plasma или Hyprland на основном мониторе. Второй игрок получает полноценный KDE Plasma на втором мониторе, со
 своей клавиатурой, мышью, звуком, пользователем Linux и аккаунтом Steam. Вторая видеокарта,
 виртуальная машина и перезагрузка не нужны.
+
+> **Проект завайбкожен.** Код написал Claude (ИИ), человек придумал идею и проверил её на одном
+> компьютере. Скрипты переходят во второго пользователя через sudo, поэтому прочитайте их перед запуском.
 
 [English version](README.md): полная инструкция, безопасность и решение проблем.
 
@@ -24,8 +27,8 @@ sudo useradd -m -G input,video player2
 sudo passwd player2
 sudo loginctl enable-linger player2
 
-git clone https://github.com/hhhsudo/niri-seat2 ~/niri-seat2
-cd ~/niri-seat2
+git clone https://github.com/hhhsudo/seat2 ~/seat2
+cd ~/seat2
 ./install.sh
 ```
 
