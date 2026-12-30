@@ -19,9 +19,10 @@ if [[ $1 == uninstall ]]; then
 fi
 
 missing=()
-for c in niri kwin_wayland plasmashell Xwayland kitty gcc setfacl getcap qdbus6 kwriteconfig6 kbuildsycoca6 notify-send python3; do
+for c in kwin_wayland plasmashell Xwayland gcc setfacl getcap qdbus6 kwriteconfig6 kbuildsycoca6 notify-send python3; do
     command -v "$c" >/dev/null || missing+=("$c")
 done
+command -v kitty >/dev/null || command -v konsole >/dev/null || missing+=("kitty or konsole")
 for m in dbus evdev; do python3 -c "import $m" 2>/dev/null || missing+=("python module $m"); done
 python3 -c 'import ctypes; ctypes.CDLL("libei.so.1")' 2>/dev/null || missing+=("libei")
 if (( ${#missing[@]} )); then

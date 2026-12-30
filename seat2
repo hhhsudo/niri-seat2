@@ -13,12 +13,23 @@ fi
 
 P2_UID=$(id -u "$P2" 2>/dev/null) || die "User $P2 does not exist. See \"Setup\" in README.md."
 [[ -n $SEAT2_USB_ID ]] || die "SEAT2_USB_ID is not set in $SEAT2_CONFIG." "Find the second keyboard and mouse with lsusb."
-[[ -f $HERE/spb-shim.so ]] || die "spb-shim.so is missing. Run ./install.sh first."
 HOST=$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY
-[[ -S $HOST ]] || die "No niri socket at $HOST. Run this from inside niri."
+[[ -n $WAYLAND_DISPLAY && -S $HOST ]] || die "No Wayland socket at $HOST. Run this from inside your desktop."
+
+# What depends on the first player's desktop is in hosts/.
+if [[ -z $SEAT2_HOST ]]; then
+    case :$XDG_CURRENT_DESKTOP: in
+    *:niri:*) SEAT2_HOST=niri ;;
+    *:KDE:*) SEAT2_HOST=kde ;;
+    esac
+fi
+[[ -n $SEAT2_HOST && -f $HERE/hosts/$SEAT2_HOST.sh ]] ||
+    die "Desktop \"${SEAT2_HOST:-$XDG_CURRENT_DESKTOP}\" is not supported. Supported: niri, kde."
+source "$HERE/hosts/$SEAT2_HOST.sh"
+[[ -z $HOST_SHIM || -f $HERE/spb-shim.so ]] || die "spb-shim.so is missing. Run ./install.sh first."
 
 # Updating the kwin package restores cap_sys_nice, and LD_PRELOAD is ignored with it.
-if [[ -n $(getcap /usr/bin/kwin_wayland) ]]; then
+if [[ -n $HOST_SHIM && -n $(getcap /usr/bin/kwin_wayland) ]]; then
     die "KWin has cap_sys_nice (it returns after every kwin update). Remove it and try again:" \
         "  sudo setcap -r /usr/bin/kwin_wayland"
 fi
@@ -28,18 +39,21 @@ if [[ -n $SEAT2_BIGPICTURE ]]; then
     sudo -k  # forget the previous entry, so the password is always asked
     echo "Big Picture for Two: enter your password."
     sudo -v || die "Password not accepted, nothing was started."
-    niri msg action spawn -- steam steam://open/bigpicture
-    if pgrep -u "$P2" -x kwin_wayland >/dev/null; then
+    setsid -f python3 "$HERE/bigpicture.py" >/dev/null 2>&1
+    install -D -m 755 "$HERE/bigpicture.py" "$RUN/bigpicture.py"
+    if running; then
         # The desktop is already up: start Steam inside it. systemd knows its display from session.sh.
         echo "The second desktop is already running, opening Big Picture there."
         exec sudo -u "$P2" env \
             XDG_RUNTIME_DIR="/run/user/$P2_UID" \
             DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$P2_UID/bus" \
-            systemd-run --user --collect --quiet steam steam://open/bigpicture
+            systemd-run --user --collect --quiet python3 "$RUN/bigpicture.py"
     fi
 fi
 
-# Access to the niri socket is lost whenever niri restarts. No sudo needed: you own these files.
+running && die "The second desktop is already running."
+
+# Access to the Wayland socket is lost whenever your desktop restarts. No sudo needed: you own these files.
 setfacl -m "u:$P2:--x" "$XDG_RUNTIME_DIR"
 setfacl -m "u:$P2:rw" "$HOST"
 
@@ -49,15 +63,19 @@ AUDIO=(PULSE_SERVER="unix:$XDG_RUNTIME_DIR/pulse/native")
 [[ -n $SEAT2_SINK ]] && AUDIO+=(PULSE_SINK="$SEAT2_SINK")
 
 # The second user cannot read your home directory, so hand over copies of the scripts.
-RUN=$XDG_RUNTIME_DIR/seat2
 install -d -m 755 "$RUN"
-install -m 755 "$HERE/session.sh" "$HERE/seat2.py" "$HERE/spb-shim.so" "$RUN/"
+rm -f "$RUN/stop"
+install -m 755 "$HERE/session.sh" "$HERE/seat2.py" "$HERE/bigpicture.py" "$RUN/"
+[[ -z $HOST_SHIM ]] || install -m 755 "$HERE/spb-shim.so" "$RUN/"
+
+host_prepare
 
 # sudo only switches to the second user here; the session gets no root rights.
 exec sudo -u "$P2" env \
     XDG_RUNTIME_DIR="/run/user/$P2_UID" \
     DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$P2_UID/bus" \
     SEAT2_HOST_DISPLAY="$HOST" \
+    SEAT2_SHIM="$HOST_SHIM" \
     SEAT2_BIGPICTURE="$SEAT2_BIGPICTURE" \
     SEAT2_USB_ID="$SEAT2_USB_ID" \
     SEAT2_WIDTH="$SEAT2_WIDTH" SEAT2_HEIGHT="$SEAT2_HEIGHT" \

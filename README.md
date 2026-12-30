@@ -1,7 +1,7 @@
 # niri-seat2
 
-**Two players, one Linux PC, two separate desktops.** You keep your niri session on the main
-monitor. The second player gets a full KDE Plasma desktop on the second monitor, with their own
+**Two players, one Linux PC, two separate desktops.** You keep your niri or KDE Plasma session
+on the main monitor. The second player gets a full KDE Plasma desktop on the second monitor, with their own
 keyboard, mouse, sound, Linux user and Steam account. No second GPU, virtual machine or reboot.
 
 [Русская версия](README.ru.md)
@@ -23,24 +23,29 @@ keyboard, mouse, sound, Linux user and Steam account. No second GPU, virtual mac
 
 ## How it works
 
-KWin runs as the second user, in a fullscreen window inside niri. `seat2.py` grabs the second
+KWin runs as the second user, in a fullscreen window inside your desktop. `seat2.py` grabs the second
 keyboard and mouse through evdev and passes their events to that KWin through libei.
+
+On KDE, a small KWin script puts that window on the second monitor and keeps it on every virtual
+desktop. With exactly two monitors it also keeps your cursor from wandering onto the second one.
+While seat2 runs, your screens do not lock or turn off by themselves, because Plasma cannot
+see the second player's activity. Everything specific to one desktop is in `hosts/`.
 
 niri does not support `wp_single_pixel_buffer_manager_v1`
 ([issue #619](https://github.com/niri-wm/niri/issues/619)), and nested KWin does not start without
-it. `spb-shim.c` is a small `LD_PRELOAD` library that fills the gap.
+it. `spb-shim.c` is a small `LD_PRELOAD` library that fills the gap. KDE does not need it.
 
 ## Requirements
 
-Developed and used on Arch Linux with niri 26.04, KWin and Plasma 6.8, and an AMD GPU.
+Developed and used on Arch Linux with niri 26.04 or Plasma 6.8 as the main desktop, and an AMD GPU.
 Other setups are untested.
 
 ```sh
-sudo pacman -S --needed niri plasma-desktop kwin xorg-xwayland kitty gcc wayland libei \
+sudo pacman -S --needed plasma-desktop kwin xorg-xwayland kitty gcc wayland libei \
     python-dbus python-evdev acl libcap libnotify qt6-tools
 ```
 
-Steam is only needed for Big Picture for Two. You also need a second monitor, keyboard and mouse.
+`konsole` works in place of `kitty`. Steam is only needed for Big Picture for Two. You also need a second monitor, keyboard and mouse.
 
 ## Setup
 
@@ -66,10 +71,13 @@ Steam is only needed for Big Picture for Two. You also need a second monitor, ke
    Do not list your own devices: they stop working in your session while seat2 runs.
    If both players have identical models, seat2 cannot tell them apart.
 
-4. **Add the window rules** from [`examples/niri.kdl`](examples/niri.kdl) to your niri config,
+4. **KDE only:** nothing to set up if the second monitor is the only one besides your primary.
+   Otherwise set its name in `SEAT2_OUTPUT` (list: `kscreen-doctor -o`). You are done.
+
+5. **niri only: add the window rules** from [`examples/niri.kdl`](examples/niri.kdl) to your niri config,
    with your own output names.
 
-5. **Remove `cap_sys_nice` from KWin.** The shim does not load while KWin has it.
+6. **niri only: remove `cap_sys_nice` from KWin.** The shim does not load while KWin has it.
    ```sh
    sudo setcap -r /usr/bin/kwin_wayland
    ```
@@ -94,7 +102,7 @@ This does not give passwordless root. Big Picture for Two still asks for the pas
 **This is not a security boundary. Use it only with people you trust.** The second user:
 
 - is in the `input` group and can read every keyboard, including yours;
-- can connect to your niri session and to your sound server.
+- can connect to your desktop session and to your sound server.
 
 ## LAN games
 
@@ -107,11 +115,11 @@ The log is `~/.local/state/seat2.log`.
 
 | Problem | What to do |
 |---|---|
-| KWin does not start after an update | Run the `setcap -r` command from step 5 |
+| KWin does not start after an update | Run the `setcap -r` command from step 6 (niri only) |
 | `No matching keyboard or mouse found` | Check `SEAT2_USB_ID` against `lsusb` |
 | `Could not grab` | Another program has taken the device exclusively |
 | The menu only offers "Run firefox" | Look for `[apps]` lines in the log |
-| The desktop opens on the wrong monitor | Check the output name in your niri rules |
+| The desktop opens on the wrong monitor | niri: check the output name in your rules. KDE: set `SEAT2_OUTPUT` |
 
 ## Uninstall
 
@@ -120,7 +128,7 @@ The log is `~/.local/state/seat2.log`.
 rm -r ~/.config/seat2
 ```
 
-To undo the setup steps, reinstall `kwin` to restore its capability, delete
+To undo the setup steps on niri, reinstall `kwin` to restore its capability, delete
 `/etc/sudoers.d/99-seat2` if you created it, and remove the rules from your niri config.
 
 ## License

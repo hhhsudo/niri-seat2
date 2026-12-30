@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# The second player's session: KWin as a window in niri, with Plasma and the seat2.py input bridge inside.
+# The second player's session: KWin as a window in the first player's desktop, with Plasma and the seat2.py input bridge inside.
 # Started by ./seat2 as the second user; not meant to be run by hand.
 HERE=$(dirname "$(readlink -f "$0")")
 
@@ -12,7 +12,7 @@ if [[ -z $SEAT2_INNER ]]; then
     unset DISPLAY XAUTHORITY WAYLAND_DISPLAY
     export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP=KDE
     export KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 XDG_MENU_PREFIX=plasma-
-    # Otherwise niri draws the cursor, and it only shows under the first player's mouse.
+    # Otherwise the host desktop draws the cursor, and it only shows under the first player's mouse.
     export KWIN_FORCE_SW_CURSOR=1
     export SEAT2_INNER=1
     # KWin rule: Big Picture is always fullscreen. Other rules in the file are kept.
@@ -34,8 +34,8 @@ if [[ -z $SEAT2_INNER ]]; then
             kw General count "$(tr ',' '\n' <<<"$rules" | grep -c .)"
         fi
     fi
-    # niri lacks a protocol KWin needs to start; see spb-shim.c.
-    export LD_PRELOAD="$HERE/spb-shim.so"
+    # Some hosts lack a protocol KWin needs to start; see spb-shim.c.
+    [[ -n $SEAT2_SHIM ]] && export LD_PRELOAD="$HERE/spb-shim.so"
     exec kwin_wayland --wayland-display "$SEAT2_HOST_DISPLAY" --socket wayland-seat2 \
         --width "${SEAT2_WIDTH:-1920}" --height "${SEAT2_HEIGHT:-1080}" \
         --xwayland --no-lockscreen --exit-with-session="$HERE/session.sh"
@@ -66,7 +66,16 @@ fi
     done
 ) &
 bridge=$!
-trap 'kill $bridge 2>/dev/null' EXIT
+
+# "Stop Player 2 Desktop" creates this file: the first user may not signal our processes.
+(
+    while kill -0 "$KWIN" 2>/dev/null; do
+        [[ -e $HERE/stop ]] && { kill "$KWIN"; break; }
+        sleep 1
+    done
+) &
+stopper=$!
+trap 'kill $bridge $stopper 2>/dev/null' EXIT
 trap 'exit' TERM INT HUP
 
 # Rebuild the app list: with a stale cache, search only offers "Run firefox".
@@ -132,7 +141,7 @@ if [[ -n $BIGPICTURE ]]; then
             sleep 1
             qdbus6 org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break
         done
-        exec steam steam://open/bigpicture >/dev/null 2>&1
+        exec python3 "$HERE/bigpicture.py" >/dev/null 2>&1
     ) &
 fi
 

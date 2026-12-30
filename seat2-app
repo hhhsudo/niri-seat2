@@ -4,29 +4,27 @@
 HERE=$(dirname "$(readlink -f "$0")")
 source "$HERE/common.sh"
 say() { notify-send -a "Player 2 Desktop" -i seat2 "$@"; }
-windows() {
-    niri msg -j windows | python3 -c 'import json, sys
-for w in json.load(sys.stdin):
-    if (w["title"] or "").startswith("KDE Wayland Compositor"): print(w["id"])'
-}
 # The terminal has to stay open while the desktop runs.
 terminal() {
-    exec kitty --title "$1" bash -c '"$0" || read -rp "Failed to start. Press Enter to close."' "$HERE/seat2"
+    local run=(bash -c '"$0" || read -rp "Failed to start. Press Enter to close."' "$HERE/seat2")
+    if command -v kitty >/dev/null; then exec kitty --title "$1" "${run[@]}"; fi
+    exec konsole -p "tabtitle=$1" -e "${run[@]}"
 }
 
 case ${1:-start} in
 start)
-    if [[ -n $(windows) ]]; then
+    if running; then
         say "Already running" "Use \"Stop Player 2 Desktop\" to close it."
         exit 0
     fi
     # Without a sudoers rule a password is needed, and it can only be typed in a terminal.
     sudo -n -u "$P2" true 2>/dev/null || terminal "Player 2 Desktop"
     mkdir -p "${LOG%/*}"
+    rm -f "$RUN/stop"  # left over from the last stop
     began=$SECONDS
     "$HERE/seat2" >"$LOG" 2>&1 </dev/null
     code=$?
-    if (( code != 0 && SECONDS - began < 10 )); then
+    if (( code != 0 && SECONDS - began < 10 )) && [[ ! -e $RUN/stop ]]; then
         say -u critical "Failed to start" "$(tail -n 4 "$LOG")
 Full log: $LOG"
     fi
@@ -37,9 +35,14 @@ bigpicture)
     terminal "Big Picture for Two"
     ;;
 stop)
-    ids=$(windows)
-    [[ -n $ids ]] || { say "Player 2 Desktop is not running"; exit 0; }
-    for id in $ids; do niri msg action close-window --id "$id"; done
+    running || { say "Player 2 Desktop is not running"; exit 0; }
+    touch "$RUN/stop"  # session.sh watches for this file
+    for _ in {1..20}; do
+        sleep 0.5
+        running || exit 0
+    done
+    say -u critical "Player 2 Desktop did not stop" "See $LOG"
+    exit 1
     ;;
 *) echo "Usage: $0 start|stop|bigpicture" >&2; exit 2 ;;
 esac

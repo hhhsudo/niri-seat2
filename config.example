@@ -13,6 +13,10 @@ SEAT2_USB_ID=
 # Empty = your default output.
 SEAT2_SINK=
 
+# Second player's monitor, for KDE only (names: kscreen-doctor -o). On niri, use a window rule.
+# Empty = the first monitor that is not the primary one.
+SEAT2_OUTPUT=
+
 # Resolution of the second monitor.
 SEAT2_WIDTH=1920
 SEAT2_HEIGHT=1080
