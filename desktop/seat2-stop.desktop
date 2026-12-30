@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Stop Player 2 Desktop
+Comment=Close the second player's desktop and all of its apps
+Exec="@DIR@/seat2-app" stop
+Icon=seat2-stop
+Categories=System;
+Keywords=kde;plasma;seat2;player2;stop;
+StartupNotify=false

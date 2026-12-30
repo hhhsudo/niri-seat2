@@ -1,0 +1,22 @@
+# seat2 settings. install.sh copies this file to ~/.config/seat2/config.
+# It is sourced by bash: no spaces around "=".
+
+# Linux user that owns the second desktop.
+SEAT2_USER=player2
+
+# USB IDs (vendor:product, from lsusb) of the second player's keyboard and mouse.
+# Separate several devices with commas. Every matching device is taken away from the
+# main session while seat2 runs, so do not list your own keyboard or mouse here.
+SEAT2_USB_ID=
+
+# Where the second player's sound goes. List: pactl list short sinks
+# Empty = your default output.
+SEAT2_SINK=
+
+# Resolution of the second monitor.
+SEAT2_WIDTH=1920
+SEAT2_HEIGHT=1080
+
+# Apps pinned to the second player's panel on the first start, separated by spaces.
+# Example: SEAT2_PIN="steam.desktop firefox.desktop"
+SEAT2_PIN=

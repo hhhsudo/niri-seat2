@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Player 2 Desktop
+Comment=Start a separate KDE desktop for the second player on the second monitor
+Exec="@DIR@/seat2-app" start
+Icon=seat2
+Categories=System;
+Keywords=kde;plasma;seat2;player2;multiseat;
+StartupNotify=false
+Actions=stop;
+
+[Desktop Action stop]
+Name=Stop
+Icon=seat2-stop
+Exec="@DIR@/seat2-app" stop

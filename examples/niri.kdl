@@ -1,0 +1,19 @@
+// Add to ~/.config/niri/config.kdl. Replace the outputs with yours: niri msg outputs
+
+// The second player's desktop goes to the second monitor.
+window-rule {
+    match title="^KDE Wayland Compositor"  // KWin leaves its app-id empty
+    open-on-output "HDMI-A-1"
+    open-fullscreen true
+    open-focused false
+    geometry-corner-radius 0
+}
+
+// Optional: your own Steam Big Picture opens fullscreen on the main monitor.
+window-rule {
+    match app-id="^steam$" title="Big Picture"
+    open-on-output "DP-1"
+    open-floating false
+    open-fullscreen true
+    geometry-corner-radius 0
+}
