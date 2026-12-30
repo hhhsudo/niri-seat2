@@ -13,13 +13,16 @@ SEAT2_USB_ID=
 # Empty = your default output.
 SEAT2_SINK=
 
-# Second player's monitor, for KDE only (names: kscreen-doctor -o). On niri, use a window rule.
-# Empty = the first monitor that is not the primary one.
+# Second player's monitor, for KDE (names: kscreen-doctor -o) and Hyprland (hyprctl monitors).
+# On niri, use a window rule. Empty = the first monitor that is not the main one.
 SEAT2_OUTPUT=
 
 # Resolution of the second monitor.
 SEAT2_WIDTH=1920
 SEAT2_HEIGHT=1080
+
+# Refresh rate of the second monitor, for Hyprland only. Empty = the highest at its resolution.
+SEAT2_REFRESH=
 
 # Apps pinned to the second player's panel on the first start, separated by spaces.
 # Example: SEAT2_PIN="steam.desktop firefox.desktop"

@@ -1,7 +1,7 @@
 # niri-seat2
 
-**Two players, one Linux PC, two separate desktops.** You keep your niri or KDE Plasma session
-on the main monitor. The second player gets a full KDE Plasma desktop on the second monitor, with their own
+**Two players, one Linux PC, two separate desktops.** You keep your niri, KDE Plasma or
+Hyprland session on the main monitor. The second player gets a full KDE Plasma desktop on the second monitor, with their own
 keyboard, mouse, sound, Linux user and Steam account. No second GPU, virtual machine or reboot.
 
 [Русская версия](README.ru.md)
@@ -29,15 +29,21 @@ keyboard and mouse through evdev and passes their events to that KWin through li
 On KDE, a small KWin script puts that window on the second monitor and keeps it on every virtual
 desktop. With exactly two monitors it also keeps your cursor from wandering onto the second one.
 While seat2 runs, your screens do not lock or turn off by themselves, because Plasma cannot
-see the second player's activity. Everything specific to one desktop is in `hosts/`.
+see the second player's activity.
+
+On Hyprland, seat2 adds temporary window rules and moves the second monitor away in the layout, so
+your cursor cannot reach it. Your config file is not changed, and the config is reloaded when the
+second desktop closes.
+
+Everything specific to one desktop is in `hosts/`.
 
 niri does not support `wp_single_pixel_buffer_manager_v1`
 ([issue #619](https://github.com/niri-wm/niri/issues/619)), and nested KWin does not start without
-it. `spb-shim.c` is a small `LD_PRELOAD` library that fills the gap. KDE does not need it.
+it. `spb-shim.c` is a small `LD_PRELOAD` library that fills the gap. KDE and Hyprland do not need it.
 
 ## Requirements
 
-Developed and used on Arch Linux with niri 26.04 or Plasma 6.8 as the main desktop, and an AMD GPU.
+Developed and used on Arch Linux with niri 26.04, Plasma 6.8 or Hyprland 0.57 as the main desktop, and an AMD GPU.
 Other setups are untested.
 
 ```sh
@@ -73,6 +79,9 @@ sudo pacman -S --needed plasma-desktop kwin xorg-xwayland kitty gcc wayland libe
 
 4. **KDE only:** nothing to set up if the second monitor is the only one besides your primary.
    Otherwise set its name in `SEAT2_OUTPUT` (list: `kscreen-doctor -o`). You are done.
+
+   **Hyprland only:** the same, if the second monitor is not simply the second one in
+   `hyprctl monitors`. A Lua config is required.
 
 5. **niri only: add the window rules** from [`examples/niri.kdl`](examples/niri.kdl) to your niri config,
    with your own output names.
@@ -119,7 +128,7 @@ The log is `~/.local/state/seat2.log`.
 | `No matching keyboard or mouse found` | Check `SEAT2_USB_ID` against `lsusb` |
 | `Could not grab` | Another program has taken the device exclusively |
 | The menu only offers "Run firefox" | Look for `[apps]` lines in the log |
-| The desktop opens on the wrong monitor | niri: check the output name in your rules. KDE: set `SEAT2_OUTPUT` |
+| The desktop opens on the wrong monitor | niri: check the output name in your rules. KDE and Hyprland: set `SEAT2_OUTPUT` |
 
 ## Uninstall
 

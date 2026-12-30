@@ -21,10 +21,11 @@ if [[ -z $SEAT2_HOST ]]; then
     case :$XDG_CURRENT_DESKTOP: in
     *:niri:*) SEAT2_HOST=niri ;;
     *:KDE:*) SEAT2_HOST=kde ;;
+    *:Hyprland:*) SEAT2_HOST=hyprland ;;
     esac
 fi
 [[ -n $SEAT2_HOST && -f $HERE/hosts/$SEAT2_HOST.sh ]] ||
-    die "Desktop \"${SEAT2_HOST:-$XDG_CURRENT_DESKTOP}\" is not supported. Supported: niri, kde."
+    die "Desktop \"${SEAT2_HOST:-$XDG_CURRENT_DESKTOP}\" is not supported. Supported: niri, kde, hyprland."
 source "$HERE/hosts/$SEAT2_HOST.sh"
 [[ -z $HOST_SHIM || -f $HERE/spb-shim.so ]] || die "spb-shim.so is missing. Run ./install.sh first."
 
